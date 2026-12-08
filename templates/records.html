@@ -1,0 +1,149 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Records</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header>
+    <h1>Records</h1>
+    <p>View public dataset records and manually added entries separately</p>
+</header>
+
+<main>
+
+    <a href="/" class="action-link">← Back to Dashboard</a>
+
+    <div class="record-tabs">
+        <a href="{{ url_for('records', view='dataset') }}"
+           class="record-tab {{ 'active' if view == 'dataset' else '' }}">
+            Dataset Records
+        </a>
+
+        <a href="{{ url_for('records', view='manual') }}"
+           class="record-tab {{ 'active' if view == 'manual' else '' }}">
+            Manual Entries
+        </a>
+    </div>
+
+    {% if view == 'dataset' %}
+
+        <h2>Public 2026 Dataset</h2>
+        <p class="note">
+            Showing page {{ page }} of {{ pages }} ·
+            {{ total }} total records.
+            Flagged rows indicate provisional quality screening.
+        </p>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Building</th>
+                        <th>Sensor</th>
+                        <th>Active A</th>
+                        <th>Active B</th>
+                        <th>Active C</th>
+                        <th>Quality Flag</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.Date }}</td>
+                        <td>{{ r.Time }}</td>
+                        <td>{{ r.Building }}</td>
+                        <td>{{ r.SensorNumber }}</td>
+                        <td>{{ r['ActivePower A'] }}</td>
+                        <td>{{ r['ActivePower B'] }}</td>
+                        <td>{{ r['ActivePower C'] }}</td>
+                        <td>{{ 'Flagged' if r.QualityFlag else 'Unflagged' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    {% else %}
+
+        <h2>Manual Entries</h2>
+        <p class="note">
+            Showing page {{ page }} of {{ pages }} ·
+            {{ total }} manually added records.
+            These entries are stored separately and are not mixed
+            with the public 2026 dataset.
+        </p>
+
+        {% if total > 0 %}
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Building</th>
+                        <th>Energy (kWh)</th>
+                        <th>Floor Area (m²)</th>
+                        <th>Occupancy</th>
+                        <th>Operating Hours</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for r in records %}
+                    <tr>
+                        <td>{{ r.date }}</td>
+                        <td>{{ r.building }}</td>
+                        <td>{{ r.energy_kwh }}</td>
+                        <td>{{ r.floor_area_m2 }}</td>
+                        <td>{{ r.occupancy }}</td>
+                        <td>{{ r.operating_hours }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <p class="note">
+            No manual entries have been added yet.
+            Use the Add Data page to submit your first entry.
+        </p>
+
+        <a href="{{ url_for('add_data') }}" class="action-link">
+            + Add New Entry
+        </a>
+
+        {% endif %}
+
+    {% endif %}
+
+    <div class="pagination">
+
+        {% if page > 1 %}
+            <a href="{{ url_for('records', view=view, page=page-1) }}">
+                ← Previous
+            </a>
+        {% endif %}
+
+        {% if page < pages %}
+            <a href="{{ url_for('records', view=view, page=page+1) }}">
+                Next →
+            </a>
+        {% endif %}
+
+    </div>
+
+</main>
+
+</body>
+</html>

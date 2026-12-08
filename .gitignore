@@ -1,0 +1,11 @@
+@"
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.env
+manual_energy_entries.csv
+energy_data.csv
+dataset/*
+!dataset/energy_2026_cleaned.csv
+"@ | Set-Content .gitignore

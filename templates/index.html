@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Energy Audit Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head><body>
+<header><div class="header-row"><div><h1>Smart Energy Audit</h1><p>2026 Public Dataset Analysis · UPM ETSIT, Spain</p></div>
+<div class="dashboard-actions"><a class="action-button" href="{{ url_for('add_data') }}">+ Add Manual Entry</a><a class="action-button" href="{{ url_for('records') }}">View Records</a></div></div></header>
+<main>
+<a href="{{ url_for('savings') }}" class="action-link">Open Energy Saver Scenario Calculator →</a>
+<h2>Dataset Overview</h2>
+<section class="cards">
+<div class="card"><h3>Total Records</h3><p>{{ "{:,}".format(total_records) }}</p></div>
+<div class="card"><h3>Buildings</h3><p>{{ building_count }}</p></div>
+<div class="card"><h3>Sensors</h3><p>{{ sensor_count }}</p></div>
+<div class="card"><h3>Observation Days</h3><p>{{ date_count }}</p></div>
+<div class="card"><h3>Flagged Records</h3><p>{{ "{:,}".format(flagged) }}</p></div>
+<div class="card"><h3>Flagged Data</h3><p>{{ flagged_pct }}%</p></div>
+</section>
+<p class="note">Observation period: {{ start_date }} to {{ end_date }}. Source: publicly available UPM ETSIT dataset. These are not BMSIT campus readings.</p>
+<h2>Building-wise Sensor Summary</h2>
+<div class="table-wrap"><table><thead><tr><th>Building</th><th>Records</th><th>Sensors</th><th>Flagged</th><th>Median A</th><th>Median B</th><th>Median C</th></tr></thead><tbody>
+{% for b in building_summary %}<tr><td>{{ b.building }}</td><td>{{ b.records }}</td><td>{{ b.sensors }}</td><td>{{ b.flagged }}</td><td>{{ b.median_a }}</td><td>{{ b.median_b }}</td><td>{{ b.median_c }}</td></tr>{% endfor %}
+</tbody></table></div>
+<h2>Power Reading Analysis</h2>
+<div class="filter-row"><label for="buildingSelect">Select building:</label><select id="buildingSelect">{% for b in building_names %}<option value="{{ b }}" {% if b == default_building %}selected{% endif %}>{{ b }}</option>{% endfor %}</select></div>
+<section class="charts">
+<div class="chart-card"><h3>Sensor-wise Median Active Power</h3><canvas id="sensorChart"></canvas></div>
+<div class="chart-card"><h3>Daily Median Active Power</h3><canvas id="dailyChart"></canvas></div>
+<div class="chart-card"><h3>Hourly Median Active Power</h3><canvas id="hourlyChart"></canvas></div>
+<div class="chart-card"><h3>Building Comparison – Median by Channel</h3><canvas id="buildingChart"></canvas></div>
+</section>
+<h2>Peak and Percentile Summary</h2>
+<div class="table-wrap"><table><thead><tr><th>Building</th><th>Channel</th><th>Median</th><th>95th Percentile</th><th>Maximum</th></tr></thead><tbody>
+{% for p in peak_summary %}<tr><td>{{ p.building }}</td><td>{{ p.channel }}</td><td>{{ p.median }}</td><td>{{ p.p95 }}</td><td>{{ p.maximum }}</td></tr>{% endfor %}
+</tbody></table></div>
+<p class="note"><strong>Interpretation limits:</strong> The 2026 file does not provide verified measurement units or sensor topology. Values are therefore shown in raw active-power units. Do not add sensors or channels to claim total building power or kWh. Values at or above 65,000 in selected measurement fields were provisionally flagged during cleaning; this is an empirical screening rule, not an official sensor error definition.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const dailyData = {{ daily_data|tojson }};
+const hourlyData = {{ hourly_data|tojson }};
+const sensorData = {{ sensor_data|tojson }};
+const buildingSummary = {{ building_summary|tojson }};
+</script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body></html>

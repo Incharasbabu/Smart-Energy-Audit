@@ -1,0 +1,727 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Add Energy Data | Campus Audit</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f4f7f5;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .page-wrapper {
+            max-width: 1200px;
+            margin: auto;
+            padding: 35px 25px;
+        }
+
+        /* TOP NAVIGATION */
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            background: #166534;
+            color: white;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .brand-name {
+            font-size: 18px;
+            font-weight: 800;
+            color: #14532d;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: #64748b;
+            margin-top: 3px;
+        }
+
+        .back-link {
+            text-decoration: none;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 11px 16px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .back-link:hover {
+            background: #f0fdf4;
+            color: #166534;
+            border-color: #86efac;
+        }
+
+        /* PAGE HEADING */
+
+        .page-heading {
+            margin-bottom: 28px;
+        }
+
+        .eyebrow {
+            color: #15803d;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+
+        .page-heading h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            color: #172b23;
+            margin-bottom: 10px;
+        }
+
+        .page-heading p {
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 600px;
+        }
+
+        /* MAIN LAYOUT */
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 0.85fr 1.5fr;
+            gap: 25px;
+            align-items: stretch;
+        }
+
+        /* LEFT PANEL */
+
+        .info-panel {
+            background: linear-gradient(145deg, #14532d, #166534);
+            color: white;
+            border-radius: 20px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 500px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .info-panel::after {
+            content: "";
+            position: absolute;
+            width: 230px;
+            height: 230px;
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 50%;
+            right: -90px;
+            bottom: -70px;
+        }
+
+        .panel-label {
+            color: #bbf7d0;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.3px;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        .info-panel h2 {
+            font-size: 25px;
+            line-height: 1.35;
+            letter-spacing: -0.6px;
+            margin-bottom: 15px;
+        }
+
+        .info-panel p {
+            font-size: 13px;
+            line-height: 1.8;
+            color: #dcfce7;
+        }
+
+        .info-illustration {
+            font-size: 75px;
+            margin: 35px 0;
+            text-align: center;
+            opacity: 0.9;
+        }
+
+        .info-note {
+            border-top: 1px solid rgba(255,255,255,0.18);
+            padding-top: 20px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #dcfce7;
+        }
+
+        /* FORM CARD */
+
+        .form-card {
+            background: white;
+            border: 1px solid #e5eae7;
+            border-radius: 20px;
+            padding: 32px;
+            box-shadow: 0 8px 30px rgba(15, 23, 42, 0.035);
+        }
+
+        .form-header {
+            margin-bottom: 28px;
+            padding-bottom: 22px;
+            border-bottom: 1px solid #edf1ee;
+        }
+
+        .form-header h2 {
+            font-size: 19px;
+            font-weight: 800;
+            color: #172b23;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 12px;
+            color: #64748b;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 22px 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 9px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        input {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-family: inherit;
+            font-size: 13px;
+            color: #1e293b;
+            background: #fbfdfb;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input::placeholder {
+            color: #a0aaa4;
+        }
+
+        input:focus {
+            border-color: #22c55e;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+        }
+
+        .input-unit {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 11px;
+            color: #94a3b8;
+            pointer-events: none;
+        }
+
+        input[type="number"] {
+            padding-right: 55px;
+        }
+
+        .field-hint {
+            font-size: 10px;
+            color: #94a3b8;
+            margin-top: 7px;
+        }
+
+        /* BUILDING AUTOCOMPLETE */
+
+        .autocomplete-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .suggestions-box {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 1px solid #dce5df;
+            border-radius: 10px;
+            max-height: 180px;
+            overflow-y: auto;
+            z-index: 1000;
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.10);
+        }
+
+        .suggestion-item {
+            padding: 12px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .suggestion-item:hover {
+            background: #f0fdf4;
+            color: #166534;
+        }
+
+        /* FORM FOOTER */
+
+        .form-footer {
+            margin-top: 30px;
+            padding-top: 22px;
+            border-top: 1px solid #edf1ee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .required-note {
+            font-size: 11px;
+            color: #94a3b8;
+        }
+
+        .submit-button {
+            border: none;
+            background: #166534;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .submit-button:hover {
+            background: #14532d;
+            transform: translateY(-1px);
+            box-shadow: 0 5px 15px rgba(22, 101, 52, 0.2);
+        }
+
+        .submit-button:active {
+            transform: translateY(0);
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 850px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .info-panel {
+                min-height: auto;
+            }
+
+            .info-illustration {
+                margin: 20px 0;
+            }
+
+            .page-heading h1 {
+                font-size: 25px;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .page-wrapper {
+                padding: 20px 15px;
+            }
+
+            .form-card {
+                padding: 22px;
+            }
+
+            .info-panel {
+                padding: 25px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+
+            .form-footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .submit-button {
+                width: 100%;
+            }
+
+            .page-heading h1 {
+                font-size: 23px;
+            }
+
+            .brand-name {
+                font-size: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-wrapper">
+
+    <!-- NAVIGATION -->
+    <div class="topbar">
+
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+
+            <div>
+                <div class="brand-name">Campus Audit</div>
+                <div class="brand-subtitle">Smart Energy Management</div>
+            </div>
+        </div>
+
+        <a href="/" class="back-link">
+            ← Dashboard
+        </a>
+
+    </div>
+
+    <!-- PAGE HEADING -->
+    <div class="page-heading">
+
+        <div class="eyebrow">Energy Monitoring</div>
+
+        <h1>Add Energy Data</h1>
+
+        <p>
+            Record building energy consumption to monitor usage,
+            identify inefficiencies and support smarter campus
+            energy decisions.
+        </p>
+
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="content-grid">
+
+        <!-- LEFT INFORMATION PANEL -->
+        <div class="info-panel">
+
+            <div>
+                <div class="panel-label">Data Collection</div>
+
+                <h2>Every reading helps build a more efficient campus.</h2>
+
+                <p>
+                    Enter accurate building information and energy
+                    readings to keep your campus audit updated.
+                </p>
+            </div>
+
+            <div class="info-illustration">
+                ⚡
+            </div>
+
+            <div class="info-note">
+                <strong>Why it matters</strong><br>
+                Your readings contribute to energy analysis,
+                building comparisons and potential savings
+                calculations.
+            </div>
+
+        </div>
+
+        <!-- FORM -->
+        <div class="form-card">
+
+            <div class="form-header">
+                <h2>Energy Reading Details</h2>
+                <p>Complete the fields below to add a new reading.</p>
+            </div>
+
+            <form action="/add-data" method="POST">
+
+                <div class="form-grid">
+
+                    <!-- BUILDING -->
+                    <div class="form-group full-width">
+                        <label for="building">Building Name *</label>
+
+                        <div class="autocomplete-container">
+                            <input
+                                type="text"
+                                id="building"
+                                name="building"
+                                placeholder="Type a building name"
+                                autocomplete="off"
+                                required
+                            >
+
+                            <div
+                                id="building-suggestions"
+                                class="suggestions-box">
+                            </div>
+                        </div>
+
+                        <span class="field-hint">
+                            Enter the name of the campus building.
+                        </span>
+                    </div>
+
+                    <!-- DATE -->
+                    <div class="form-group">
+                        <label for="date">Reading Date *</label>
+
+                        <input
+                            type="date"
+                            id="date"
+                            name="date"
+                            required
+                        >
+                    </div>
+
+                    <!-- ENERGY -->
+                    <div class="form-group">
+                        <label for="energy_kwh">Energy Consumption *</label>
+
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="energy_kwh"
+                                name="energy_kwh"
+                                placeholder="0.00"
+                                min="0.01"
+                                step="0.01"
+                                required
+                            >
+
+                            <span class="input-unit">kWh</span>
+                        </div>
+                    </div>
+
+                    <!-- FLOOR AREA -->
+                    <div class="form-group">
+                        <label for="floor_area_m2">Floor Area *</label>
+
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="floor_area_m2"
+                                name="floor_area_m2"
+                                placeholder="e.g. 2500"
+                                min="0.01"
+                                step="0.01"
+                                required
+                            >
+
+                            <span class="input-unit">m²</span>
+                        </div>
+                    </div>
+
+                    <!-- OCCUPANCY -->
+                    <div class="form-group">
+                        <label for="occupancy">Occupancy *</label>
+
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="occupancy"
+                                name="occupancy"
+                                placeholder="e.g. 800"
+                                min="0"
+                                step="1"
+                                required
+                            >
+
+                            <span class="input-unit">people</span>
+                        </div>
+                    </div>
+
+                    <!-- OPERATING HOURS -->
+                    <div class="form-group full-width">
+                        <label for="operating_hours">Operating Hours *</label>
+
+                        <div class="input-wrapper">
+                            <input
+                                type="number"
+                                id="operating_hours"
+                                name="operating_hours"
+                                placeholder="e.g. 8"
+                                min="0"
+                                max="24"
+                                step="0.5"
+                                required
+                            >
+
+                            <span class="input-unit">hours/day</span>
+                        </div>
+
+                        <span class="field-hint">
+                            Enter the approximate daily operating duration.
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- FOOTER -->
+                <div class="form-footer">
+
+                    <div class="required-note">
+                        * Required fields
+                    </div>
+
+                    <button type="submit" class="submit-button">
+                        Save Energy Reading →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- AUTO-FILL TODAY'S DATE -->
+<script>
+    const dateInput = document.getElementById("date");
+
+    const today = new Date();
+
+    const localDate = new Date(
+        today.getTime() - today.getTimezoneOffset() * 60000
+    ).toISOString().split("T")[0];
+
+    dateInput.value = localDate;
+</script>
+
+<!-- BUILDING AUTOCOMPLETE -->
+<script>
+    // Flask sends the building names from the CSV file.
+    const buildingNames = {{ building_names | tojson }};
+
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const buildingInput = document.getElementById("building");
+        const suggestionsBox = document.getElementById("building-suggestions");
+
+        if (!buildingInput || !suggestionsBox) {
+            return;
+        }
+
+        buildingInput.addEventListener("input", function () {
+
+            const searchText = buildingInput.value.trim().toLowerCase();
+
+            suggestionsBox.innerHTML = "";
+
+            if (searchText === "") {
+                suggestionsBox.style.display = "none";
+                return;
+            }
+
+            // Find building names containing the typed text.
+            const matches = buildingNames.filter(function (building) {
+                return building.toLowerCase().includes(searchText);
+            });
+
+            matches.forEach(function (building) {
+
+                const suggestion = document.createElement("div");
+
+                suggestion.className = "suggestion-item";
+                suggestion.textContent = building;
+
+                suggestion.addEventListener("click", function () {
+                    buildingInput.value = building;
+                    suggestionsBox.style.display = "none";
+                });
+
+                suggestionsBox.appendChild(suggestion);
+            });
+
+            suggestionsBox.style.display =
+                matches.length > 0 ? "block" : "none";
+        });
+
+        // Hide suggestions when clicking outside the input.
+        document.addEventListener("click", function (event) {
+
+            if (!event.target.closest(".autocomplete-container")) {
+                suggestionsBox.style.display = "none";
+            }
+        });
+
+        // Hide suggestions when Escape is pressed.
+        buildingInput.addEventListener("keydown", function (event) {
+
+            if (event.key === "Escape") {
+                suggestionsBox.style.display = "none";
+            }
+        });
+
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,10 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Energy Saver Scenario</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><h1>Energy Saver Scenario Calculator</h1><p>Explore a hypothetical reduction in recorded power readings</p></header><main><a href="/" class="action-link">← Back to Dashboard</a>
+<h2>Calculate a Reduction Scenario</h2><form method="POST" class="calculator-form">
+<label for="building">Select Building</label><select name="building" id="building" required>{% for b in building_names %}<option value="{{ b }}">{{ b }}</option>{% endfor %}</select>
+<label for="channel">Select Channel</label><select name="channel" id="channel">{% for c in channels %}<option value="{{ c }}">{{ c }}</option>{% endfor %}</select>
+<label for="reduction_percent">Target reduction (%)</label><input type="number" name="reduction_percent" id="reduction_percent" min="1" max="50" step="1" value="10" required>
+<button type="submit">Calculate Scenario</button></form>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% if result %}<h2>Scenario Result</h2><p><strong>{{ result.building }} · {{ result.channel }}</strong></p><section class="cards"><div class="card"><h3>Baseline Median</h3><p>{{ result.baseline }}</p></div><div class="card"><h3>Potential Reduction</h3><p>{{ result.reduction }}</p></div><div class="card"><h3>Projected Median</h3><p>{{ result.projected }}</p></div></section><p class="note">A {{ result.percent }}% hypothetical reduction is applied to the selected channel's median raw reading. This is not an energy (kWh), cost or CO₂ savings estimate.</p>{% endif %}
+</main></body></html>
