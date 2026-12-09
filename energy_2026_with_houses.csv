@@ -1,0 +1,79 @@
+import pandas as pd
+
+base_df = pd.read_csv("energy_2026_cleaned.csv")
+
+bills = [
+    {
+        "building": "House_1_Satish_Kumar",
+        "start": "2026-08-13",
+        "end": "2026-09-13",
+        "kwh": 127.0,
+        "md_kw": 2.25,
+        "pf": 0.90,
+    },
+    {
+        "building": "House_2_Annapoorna",
+        "start": "2026-09-09",
+        "end": "2026-10-09",
+        "kwh": 122.0,
+        "md_kw": 1.00,
+        "pf": 1.00,
+    },
+    {
+        "building": "House_3_Ramesh_Gowda",
+        "start": "2026-05-11",
+        "end": "2026-06-11",
+        "kwh": 332.31,
+        "md_kw": 3.82,
+        "pf": 0.99,
+    },
+]
+
+new_rows = []
+idx = 1
+
+for b in bills:
+    days = pd.date_range(b["start"], b["end"], freq="D")
+    daily_kwh = b["kwh"] / len(days)
+    avg_watts = (daily_kwh * 1000.0) / 24.0
+    peak_watts = b["md_kw"] * 1000.0
+
+    for dt in days:
+        for hr in [0, 6, 12, 18, 23]:
+            # Peak around evening/midday, average otherwise
+            active_w = peak_watts if hr in (12, 18) else avg_watts
+            ts = int(dt.replace(hour=hr).timestamp())
+            new_rows.append({
+                "ID": f"bill_{b['building']}_{idx}",
+                "Timestamp": ts,
+                "Date": dt.strftime("%d/%m/%Y"),
+                "Time": f"{hr:02d}:00:00",
+                "ErrorFlag": 0,
+                "SensorNumber": 1,
+                "Voltage A": 230.0,
+                "Voltage B": 0.0,
+                "Voltage C": 0.0,
+                "Current A": round(active_w / (230.0 * max(b["pf"], 0.1)), 2),
+                "Current B": 0.0,
+                "Current C": 0.0,
+                "Current L": 0.0,
+                "ActivePower A": round(active_w, 2),
+                "ActivePower B": 0.0,
+                "ActivePower C": 0.0,
+                "ApparentPower A": round(active_w / max(b["pf"], 0.1), 2),
+                "ApparentPower B": 0.0,
+                "ApparentPower C": 0.0,
+                "PowerFactor A": b["pf"],
+                "PowerFactor B": 0.0,
+                "PowerFactor C": 0.0,
+                "Frequency A": 50.0,
+                "Frequency B": 0.0,
+                "Frequency C": 0.0,
+                "Building": b["building"],
+                "QualityFlag": False,
+            })
+            idx += 1
+
+combined_df = pd.concat([base_df, pd.DataFrame(new_rows)], ignore_index=True)
+combined_df.to_csv("energy_2026_with_houses.csv", index=False)
+print("Saved energy_2026_with_houses.csv with", len(new_rows), "new bill rows.")
