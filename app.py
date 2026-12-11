@@ -1,7 +1,10 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, jsonify
 import pandas as pd
 import os
 import math
+from datetime import datetime, timezone
+from collections import deque
+from threading import Lock
 
 app = Flask(__name__)
 
@@ -10,6 +13,10 @@ DATA_FILE = os.path.join(BASE_DIR, 'dataset', 'energy_2026_cleaned.csv')
 FALLBACK_DATA_FILE = os.path.join(BASE_DIR, 'energy_2026_cleaned.csv')
 MANUAL_FILE = os.path.join(BASE_DIR, 'manual_energy_entries.csv')
 POWER_COLUMNS = ['ActivePower A', 'ActivePower B', 'ActivePower C']
+
+# Recent ESP32 readings (temporary in-memory storage; resets when Flask restarts)
+HARDWARE_READINGS = deque(maxlen=300)
+HARDWARE_LOCK = Lock()
 
 HOUSE_BILLS = [
     {
@@ -160,6 +167,40 @@ def load_data():
             })
 
     return df, daily, hourly, sensor, building_summary, peak_summary
+
+
+
+@app.route('/api/hardware-reading', methods=['POST'])
+def receive_hardware_reading():
+    """Receive one live current reading from the ESP32."""
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        current_a = float(payload['current_a'])
+        sensor_voltage_v = float(payload.get('sensor_voltage_v', 0.0))
+        if not math.isfinite(current_a) or not math.isfinite(sensor_voltage_v):
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        return jsonify({'ok': False, 'error': 'Send numeric current_a and optional sensor_voltage_v.'}), 400
+
+    reading = {
+        'timestamp': datetime.now(timezone.utc).astimezone().isoformat(timespec='seconds'),
+        'current_a': round(current_a, 4),
+        'sensor_voltage_v': round(sensor_voltage_v, 4)
+    }
+
+    with HARDWARE_LOCK:
+        HARDWARE_READINGS.append(reading)
+
+    return jsonify({'ok': True, 'reading': reading}), 201
+
+
+@app.route('/api/hardware-history', methods=['GET'])
+def hardware_history():
+    """Return recent ESP32 readings for the live dashboard chart."""
+    with HARDWARE_LOCK:
+        readings = list(HARDWARE_READINGS)
+    return jsonify({'readings': readings, 'count': len(readings)})
 
 
 @app.route('/')
@@ -352,4 +393,4 @@ def records():
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=True)

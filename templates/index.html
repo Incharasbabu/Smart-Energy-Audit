@@ -108,9 +108,94 @@
     </div>
 
     <p class="note"><strong>Interpretation limits:</strong> Public dataset rows are shown in raw active-power units, while added house-bill rows map average and recorded maximum demand into ActivePower A (in W). Do not sum sensors or channels to claim total building power or kWh. Values at or above 65,000 in selected measurement fields were provisionally flagged during cleaning.</p>
+
+    <h2>Live Hardware Monitoring</h2>
+    <p class="note">ESP32 + ACS712 current readings. This live stream is separate from the public 2026 dataset.</p>
+    <section class="cards">
+      <div class="card"><h3>Live Current</h3><p id="liveCurrent">-- A</p></div>
+      <div class="card"><h3>Average Current</h3><p id="averageCurrent">-- A</p></div>
+      <div class="card"><h3>Peak Current</h3><p id="peakCurrent">-- A</p></div>
+      <div class="card"><h3>Device Status</h3><p id="hardwareStatus">Waiting</p></div>
+    </section>
+    <section class="charts">
+      <div class="chart-card">
+        <h3>Live Fan Current (A)</h3>
+        <canvas id="liveCurrentChart"></canvas>
+      </div>
+    </section>
+    <p class="note" id="hardwareUpdated">Waiting for the first ESP32 reading...</p>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      const liveCanvas = document.getElementById('liveCurrentChart');
+      const liveChart = new Chart(liveCanvas, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [{
+            label: 'Current (A)',
+            data: [],
+            borderColor: '#3c8062',
+            backgroundColor: 'rgba(60,128,98,0.12)',
+            fill: true,
+            tension: 0.25,
+            pointRadius: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          animation: false,
+          scales: {
+            x: { title: { display: true, text: 'Time' } },
+            y: { beginAtZero: true, title: { display: true, text: 'Current (A)' } }
+          }
+        }
+      });
+
+      async function refreshHardwareMonitor() {
+        try {
+          const response = await fetch('/api/hardware-history', { cache: 'no-store' });
+          if (!response.ok) throw new Error('API request failed');
+          const result = await response.json();
+          const readings = result.readings || [];
+
+          document.getElementById('hardwareStatus').textContent =
+            readings.length ? 'Connected' : 'Waiting';
+
+          if (!readings.length) {
+            document.getElementById('liveCurrent').textContent = '-- A';
+            document.getElementById('averageCurrent').textContent = '-- A';
+            document.getElementById('peakCurrent').textContent = '-- A';
+            return;
+          }
+
+          const latest = readings[readings.length - 1];
+          const values = readings.map(item => Number(item.current_a));
+          const average = values.reduce((sum, value) => sum + value, 0) / values.length;
+          const peak = Math.max(...values);
+
+          document.getElementById('liveCurrent').textContent = latest.current_a.toFixed(3) + ' A';
+          document.getElementById('averageCurrent').textContent = average.toFixed(3) + ' A';
+          document.getElementById('peakCurrent').textContent = peak.toFixed(3) + ' A';
+          document.getElementById('hardwareUpdated').textContent =
+            'Last reading received: ' + new Date(latest.timestamp).toLocaleTimeString();
+
+          liveChart.data.labels = readings.map(item => new Date(item.timestamp).toLocaleTimeString());
+          liveChart.data.datasets[0].data = values;
+          liveChart.update();
+        } catch (error) {
+          document.getElementById('hardwareStatus').textContent = 'Disconnected';
+          document.getElementById('hardwareUpdated').textContent =
+            'Could not retrieve hardware readings from Flask.';
+        }
+      }
+
+      refreshHardwareMonitor();
+      setInterval(refreshHardwareMonitor, 2000);
+    </script>
+
   </main>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
   <script>
     const dailyData = {{ daily_data|tojson }};
     const hourlyData = {{ hourly_data|tojson }};
