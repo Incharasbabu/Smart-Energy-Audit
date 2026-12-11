@@ -205,9 +205,5 @@
   <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
-```[cite: 9]
 
-### Key Fixes in This `index.html`
-* Preserves the exact Jinja JSON variables (`daily_data`, `hourly_data`, `sensor_data`, and `building_summary`) serialized with `|tojson` for `script.js`[cite: 9].
-* Keeps `#buildingSelect` populated from `building_names` with `default_building` selected on load so switching between `E_Building_A`, `E_Building_C`, and the three house buildings updates all building-specific charts[cite: 9].
-* Updates the header subtitle and interpretation note so they accurately reflect both the public dataset and the added residential house-bill records without breaking any existing CSS classes or table/chart IDs[cite: 9].
+
